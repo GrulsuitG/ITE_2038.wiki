@@ -72,3 +72,30 @@
 >    > or 
 >    >
 >    > `redistribution(root, node, neighbor, neighbor_index, k_prime_index, k_prime)`
+
+# Detail flow Split & Merge
+
+## Merge
+
+coalesce_nodes 함수가 호출 되는 경우
+
+먼저 기준인 노드가 가지는 키의 최소 개수를 설정하는데
+
+min_key = 
+
+1) 리프노드인 경우 `ceiling((order-1)/2)`
+
+2) 리프노드가 아닌 경우 `ceiling((order)/2) -1`
+
+이 때 삭제하는 노드의 키의 개수 < min_key 이고
+
+자신의 왼쪽 노드 (만약 제일 왼쪽인 경우라면 오른쪽 노드) -> neighbor
+
+`neighbor->key_num + node->key_num < capacity` 인 경우에 수행 된다
+
+이 때 capacity =
+
+1) 리프노드인 경우 order
+
+2) 리프노드가 아닌 경우 order-1
+
