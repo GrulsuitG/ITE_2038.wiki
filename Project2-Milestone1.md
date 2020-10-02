@@ -16,7 +16,7 @@
 >
 >    >2-A)Leaf의 공간 O -> `Insert_into_leaf(leaf, key, record)`
 >    >
->    >2-B)Leaf의 공간 X -> `insert_into_leaf_after_split(root, leat, key ,record)`
+>    >2-B)Leaf의 공간 X -> `insert_into_leaf_after_split(root, leaf, key ,record)`
 >    >
 >    > Split 시 Old leaf 가 왼쪽 new leaf가 오른쪽
 >    >
@@ -77,6 +77,11 @@
 
 # Detail flow Split & Merge
 
+만약 삭제를 진행한 노드가 root node인 경우
+key>0 이면 그대로 삭제만 진행한다.
+key=0 이라면 root가 가리키고 있던 첫번째 노드를 root노드로 변환해주는 작업을 한다.
+
+만약 root node 가 아니라면
 먼저 삭제를 진행한 노드가 가지는 키의 최소 개수를 설정하는데
 
 min_key = 
@@ -140,7 +145,7 @@ neighbor 노드 빈칸에 삭제를 진행한 노드의 내용과 포인터를�
 >    > 1-A) 리프노드인 경우
 >    > neighbor node의 가장 왼쪽 key 를 node 가장 왼쪽으로 옮긴 후
 >    > 해당 key를 가리키고 있던 parent의 index를 neighbor node의 두번째 값으로 옮겨준다.
-
+>    >
 >    > 1-B) 리프노드가 아닌 경우
 >    > neighbor node의 가장 왼쪽 key 를 node 가장 오른쪽으로 옮긴 후
 >    >
@@ -152,14 +157,27 @@ neighbor 노드 빈칸에 삭제를 진행한 노드의 내용과 포인터를�
 
 # naive design or modification for on-disk b+tree
 
+## getting started
+
+1)DBMS는 layered architecture 이므로 계층을 잘 설계해야 한다.
+따라서 file.c 와 file.h 를 통해서 Disk Space Management를 구현하고
+기존에 있던 bpt.c를 변형해 In-Memory 상에서 돌아가는 시스템을 만들면 될것 같다.
+
+2) datafile 을 보관하는 db folder를 만들어 관리하는 것이 좋을 듯 하다.
+
+3) page에는 네종류가 있는데 header, free, leaf, internal page가 있다 이 때 b+tree 구조를 갖는 page는 leaf, internal(root) page 이고 free page는 linked list로 구현한다.
+
+
 ## open_table
 open_table은 data를 담을 파일을 호출하거나 없다면 만드는 함수이다.
 처음 파일을 만들었다면 헤더페이지를 초기화하는 부분을 만들고 unique_id를 부여해야 한다.
+
 1) 0~7B free_page number 쓸 수 있는 다음 free_page주소를 가리켜야 한다. 
 이 때 두 가지 방법을 사용할 수 있을 것 같다.
 > 1-1) 파일크기를 400KB 혹은 4MB 정도로 고정해서 만들고 header_page를 제외한 나머지 부분을 free_page로 초기화 하는 방법.
 >    > 장점 : 구현 및 초기화가 용이
 >    > 단점 : 고정된 크기가 넘어가는 데이터를 담아야 하는 경우 파일을 변경해야하는 불편함 -> 전체적으로 b+tree구조가 깨질 수 있다.
+
 > 1-2) 처음 초기화 할 때 free_page 의 개수를 정해놓고 free_page를 다쓰면 더 할당하는 방법
 >    > 장점 : 한가지 자료에 관해서 크기 제한 없이 한 파일에 담을 수 있고 B+tree의 구조를 유지 가능.
 >    > 단점 : 구현이 어려울 것 같다.
@@ -184,5 +202,24 @@ char value[30](char 4B * 30 = 120B)
 이 때 internal page의 order는 249로 기존의 bpt 소스코드에서는 internal node 와 leaf node 의 order가 같았다.
 따라서 insert_into_leaf로 가는 함수와 insert_into_node or insert_into_parent 의 함수를 적절히 변형하여 페이지 종류의 따라 order를 다르게 활용하는 시스템을 만들어야한다.
 
+## db_find(key, ret_val)
 
-  
+1) 실행되면 header page에 있는 root page number 를 읽고 key값을 찾아갈 수 있도록 설계
+기존에 있던 find_leat or find 함수를 페이지 옵션에 맞게 변형해야한다.
+
+2) ret_val을 위한 Memory allocation 은 caller function에서 해야함을 잊지 않고 설계해야 한다.
+
+## db_delete( key) & Delayed Merge
+
+1) 해당하는 키 값이 존재한다면 파일 내에서 정보를 지우는 형태로 구현.
+
+2) 기존 bpt는 Coalesce or redistribute 를 통해 key가 지워질 때 minimun key 를 정해서 수행했지만 minimum key 가 아닌 key_num이 0이 될때 Coalesce를 수행하도록 변경
+redistribute은 구현되지 않아도 될 것 같다
+-> 한쪽 page의 key_num 이 0이 될때만 merge 가 실행되므로 두 page의 key_num의 합은 항상 order 보다 작게 되기 때문.
+
+
+## file Maager API
+
+1) struct page_t 는 모든 page가 될 수 있도록 page별 필요한 정보를 다담을 수 있도록 구현하고 read page를 할 때 해당 page에서 필요하지 않은 정보라면 NULL값 혹은 -1 값 등으로 초기화 할 수 있도록 구현한다.
+
+2) read page를 할 때 page가 무슨 page인지 판단할 수 있는 중요한 정보들은 header page에 있으므로 무조건 heade page를 먼저 읽고 해당하는 page에 맞춰서 정보를 읽어올 수 있도록 구현한다.   
