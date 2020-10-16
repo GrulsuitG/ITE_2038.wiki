@@ -1,46 +1,38 @@
-#1.프로그램 레이어[project2.pdf](uploads/b5320638da2fc7416ab5d0961848d397/project2.pdf)
+# 1.프로그램 레이어
 
-terminal
+[project2.pdf](uploads/da45230a83c42e2d9ab0a729d17b0302/project2.pdf)
 
-main
+# 2. 레이어 역할
 
-DB    BPT
-
-FILE
-
-DATA
-
-#2. 레이어 역할
+BPT의 node와 FILE 에 page_t는 1:1 대응 관계입니다.
 
 >DB 
 >
->    > table을 열고 record를 insert , delete, find 허는 레이어
+>    > table을 열고 각 테이블의 unique_id를 관리하는 레이어
 >    >
->    > BPT로 부터 변경점이 있는 노드를 전달받아 page 형식에 맞춰 file 레이어로 전달합니다..
+>    > BPT로부터 받은 정보를 FILE에 필요한 형식으로 가공 
 >    >
->    > 키의 갯수가 0개가 된 노드(페이지)는 free page list에 넣어줍니다.
+>    > FILE로부터 받은 정보를 BPT에 필요한 형식으로 가공 
 >
 >BPT
 >
 >    > 데이터 인덱스를 in memory에서 B+tree구조로 구현하는 역할
->    >
->    >새로 만들어진 노드는 file 레이어 로부터 페이지번호를 할당받는다.
->
+>  
 >FILE
->
+>    >
 >    > 실질적으로 데이터를 파일에 쓰고 읽는 역할
->   >
->    > BPT에서 새로운 노드가 만들어질 때 그 노드에게 페이지 번호를 부여합니다.
+>    >
 
-#3. 구현 함수
+# 3. 구현 함수
 
-##DB
+## DB
 
-BPT로부터 변경점이 있는 페이지들을 queue구조로 전달받는다.
+BPT로부터 변경점이 있는 페이지들을 queue구조로 전달받습니다.
 
 queue 구조를 선택한 이유
 
 이미 BPT내에 print를 위해 구현되어 있는 queue를 활용하면 좋을 것이라고 생각했기때문입니다.
+
 
 1. open_table()
 
@@ -66,11 +58,69 @@ BPT에서 변경점이 있는 노드(페이지)들을 queue의 형태로 전달�
 
 이 후 node->page_t 로 변환해주고 file_write_page() 함수를 호출 해 변경점이 있는 페이지들을 파일에 기록합니다.
 
+insert 할 때 새로 만들어져 page number가 없는 노드 들에게 file_alloc_page()를 통해 page number를 부여합니다. 
+
 delete 할 때 key의 갯수가 0인 노드(페이지)들은 file_free_page()를 통해 FREE PAGE LIST에 넣어줍니다.
 
 3. db_find
 
 insert와 delete와 마찬가지로 BPT를 통해 만들어진 메모리상에 B+TREE 구조에서 해당하는 키에 위치를 찾고 가지고 있는 record를 반환해줍니다.
 
-  
+4. page_to_node, node_to_page
+
+각각 page 와 node를 1:1대응이 되게 변환해줍니다.
+
+5. syncFileAndTree
+
+파일에 있는 정보를 읽어와 인메모리상에 B+TREE를 구현하는 함수.
+
+queue를 이용하여 root page 부터 leaf page까지 차례대로 읽어서 B+TREE구조를 만듭니다.
+
+6. close_table()
+
+프로그램이 종료되기 전에 실행해 파일 내에 B+TREE구조 와 FREE PAGE LIST에 없는 PAGE들을 FREE PAGE LIST에 넣어줍니다.
+   
+## BPT
+
+기존에 잘만들어진 bpt를 최대한 바꾸지 않는 선에서 disk-based b+tree를 구현하는 것이 저의 목표였습니다.
+
+### insert
+
+insert는 크게 바뀐점 없이 변경사항이 있는 노드들을 큐에 넣고 그 정보를 DB 레이어에 전달합니다.
+
+### delete
+
+delete 역시 변경사항이 있는 노드들을 큐에 넣고 그 정보를 DB 레이어에 전달합니다.
+
+delayed merge를 위해 key의 갯수가 1개 이상 있으면 merge나 redistribute를 하지 않고 놔둡니다.
+
+key의 갯수가 0이 되었을 때는 2가지 경우가 있습니다.
+
+1. 리프노드인경우 or 인터널노드이고 이웃 노드의 키의 갯수가 order미만인 경우
+
+이 경우에는 coalesce_node함수를 호출해 이웃노드와 merge 합니다.
+
+2. 인터널노드이고 이웃 노드의 키가 가득 차있는 경우
+
+이 경우에는 redistribute 함수를 호출해 이웃 노드의 키를 분배합니다.
+
+## FILE
+
+1. file_alloc_page()
+
+free page list 가장 앞에 있는 page number를 리턴해줍니다.
+
+그리고 다음 free page number를 적어줍니다.
+
+이 때 다음 free page number가 0인 경우 파일크기를 확장시켜서 새로운 free page list를 만듭니다.
+
+2.file_free_page()
+
+전달반은 page number를 free page list가장 앞에 놓습니다.
+
+3.file_read_page, file_write_page
+
+정해진 offset에 가서 차례대로 정보를 읽어옵니다.
+
+
  
