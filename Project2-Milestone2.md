@@ -34,17 +34,19 @@ queue 구조를 선택한 이유
 이미 BPT내에 print를 위해 구현되어 있는 queue를 활용하면 좋을 것이라고 생각했기때문입니다.
 
 
-1. open_table()
+### 1. open_table()
 
 열어야할 테이블 명을 설정해주고 각각에 테이을 연 순서대로 unique id 를 부여해준다.
 
 기존에 파일에 데이터가 있는 경우 데이터를 읽어들여 메모리상에 B+TREE 구조를 만들어 줍니다.
+
 메모리상에 B+TREE 구조를 만드는 이유
-B+TREE가 search, insert, delete시간을 줄여주지만 매 연산 수행마다 파일의 B+TREE구조를 다 열어가며 적절한 인덱스를 찾기에는 시간이 많이 들기 때문에 테이블을 처음 열 때 파일의 B+TREE 구조를 메모리상에 올려놓고 이후 변경점이 있는 파일만 찾아가 데이터를 수정해주는 것이 더 빠른 방법이라고 생각했기 때문입니다.
+
+B+TREE가 search, insert, delete시간을 줄여주지만 매 연산 수행마다 파일의 B+TREE구조를 다 열어가며 적절한 인덱스를 찾기에는 시간이 많이 들기 때문에 테이블을 처음 열 때 파일의 B+TREE 구조를 메모리상에 올려놓고 이후 변경점이 있는 파일만 찾아가 데이터를 수정해주는 것이 더 빠른 방법이라고 생각했기 때문입니다. 또한 테이블을 연다라는 의미는 테이블안에 있는 파일의 정보를 메모리가 갖고있는 것 이라고 생각하기 때문입니다.
 
 또 이미 테이블이 열려있는 경우 close_table() 함수를 열고 열려있는 테이블을 정리합니다.
 
-2. db_insert, db_delete
+### 2. db_insert, db_delete
 
 BPT에서 변경점이 있는 노드(페이지)들을 queue의 형태로 전달받습니다.
 
@@ -56,21 +58,21 @@ delete 할 때 key의 갯수가 0인 노드(페이지)들은 file_free_page()를
 
 마지막으로 root node가 달라졌다면 헤더페이지에 root page number를 업데이트 합니다. 
 
-3. db_find
+### 3. db_find
 
 insert와 delete와 마찬가지로 BPT를 통해 만들어진 메모리상에 B+TREE 구조에서 해당하는 키에 위치를 찾고 가지고 있는 record를 반환해줍니다.
 
-4. page_to_node, node_to_page
+### 4. page_to_node, node_to_page
 
 각각 page 와 node를 1:1대응이 되게 변환해줍니다.
 
-5. syncFileAndTree
+### 5. syncFileAndTree
 
 파일에 있는 정보를 읽어와 인메모리상에 B+TREE를 구현하는 함수.
 
 queue를 이용하여 root page 부터 leaf page까지 차례대로 읽어서 B+TREE구조를 만듭니다.
 
-6. close_table()
+### 6. close_table()
 
 프로그램이 종료되기 전에 실행해 파일 내에 B+TREE구조 와 FREE PAGE LIST에 없는 PAGE들을 FREE PAGE LIST에 넣어줍니다.
 
@@ -104,15 +106,15 @@ key의 갯수가 0이 되었을 때는 2가지 경우가 있습니다.
 
 1. leaf node or internal node 이고 이웃 노드의 키의 갯수가 order미만인 경우
 
-이 경우에는 coalesce_node함수를 호출해 이웃노드와 merge 합니다.
+--> 이 경우에는 coalesce_node함수를 호출해 이웃노드와 merge 합니다.
 
 2. 인터널노드이고 이웃 노드의 키가 가득 차있는 경우
 
-이 경우에는 redistribute 함수를 호출해 이웃 노드의 키를 분배합니다.
+--> 이 경우에는 redistribute 함수를 호출해 이웃 노드의 키를 분배합니다.
 
 ## FILE
 
-1. file_alloc_page()
+### 1. file_alloc_page()
 
 free page list 가장 앞에 있는 page number를 리턴해줍니다.
 
@@ -120,15 +122,15 @@ free page list 가장 앞에 있는 page number를 리턴해줍니다.
 
 이 때 다음 free page number가 0인 경우 파일크기를 확장시켜서 새로운 free page list를 만듭니다.
 
-2.file_free_page()
+### 2.file_free_page()
 
 전달반은 page number를 free page list가장 앞에 놓습니다.
 
-3.file_read_page, file_write_page
+### 3.file_read_page, file_write_page
 
 정해진 offset에 가서 차례대로 정보를 읽어옵니다.
 
-4.get_freelist()
+### 4.get_freelist()
 
 데이터파일 안에 free page list 에 있는 page number를 확인합니다.
 
