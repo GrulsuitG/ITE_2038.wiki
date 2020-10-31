@@ -11,6 +11,12 @@ file.c
 
 ## init_db(int num_buf)
 
+조건 1) 입력받은 num_buf가 1이상 인가.
+
+조건 2) init이 되어있지 않은가
+
+두가지 조건을 확인하고 실행됩니다.
+
 전달받은 num_buf를 버퍼 매니저 관리자에게 전달하고 make_buf(num_buf)를 통해 버퍼풀을 초기화시킵니다.
 
 table을 관리하는 struct(이하 tableList)에서 전체 테이블의 오픈 상태를 false로 초기화합니다.
@@ -58,6 +64,8 @@ buf_close_table이 성공하면 해당 테이블의 오픈상태를 close로 변
 init상태를 false로 변경해줍니다.
 
 #bpt.c
+
+기존 porject2에서 잘못된 layer설계를 했고 이번 project3에서 올바른 layer 디자인으로 변경되었습니다.
 
 bpt layer 에서 buffer 계층에서는 필요한 정보를 읽고쓰기 위해 buffer layer에 있는 함수 4가지 buf_read_page, buf_return_page, buf_alloc_page, buf_free_page 를 각각의 상황에 맞게 호출합니다.
 
@@ -168,3 +176,14 @@ ctrl_block의 pin_count를 -1해줍니다.
 
 그리고 해당 block의 table_id를 0으로 변경해주어 해당 index가 비어있음을 알려줍니다.
 
+## int buf_close_table(int table_id)
+
+버퍼풀에서 입력받은 table_id를 갖고있는 페이지들을 파일에저장합니다.
+
+이때 pin_count 가 0이 아니라면 0이 될때까지 기다린후 저장해줍니다.
+
+해당 ctrl_block index의 table_id = 0 으로 변경해줍니다. 
+ 
+# file.c
+
+기존에 있었던 모든 api의 parameter에 table_id 변수를 추가해주어 해당하는 table_id에 맞추어 파일을 열도록 설계하였습니다.
