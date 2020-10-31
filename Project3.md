@@ -63,7 +63,7 @@ buf_close_table이 성공하면 해당 테이블의 오픈상태를 close로 변
 
 init상태를 false로 변경해줍니다.
 
-#bpt.c
+# bpt.c
 
 기존 porject2에서 잘못된 layer설계를 했고 이번 project3에서 올바른 layer 디자인으로 변경되었습니다.
 
