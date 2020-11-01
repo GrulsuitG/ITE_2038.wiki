@@ -35,7 +35,7 @@ db가 초기화 됐음을 보여주는 init 변수에 true값을 넣어줍니다
 
 tableList에서 해당unique_id를 가진 테이블의 오픈상태를 true값으로 변경해줍니다.
 
-##db_insert, db_delete, db_find
+## db_insert, db_delete, db_find
 
 조건1) init_db가 실행되었는가
 
@@ -186,4 +186,6 @@ ctrl_block의 pin_count를 -1해줍니다.
  
 # file.c
 
-기존에 있었던 모든 api의 parameter에 table_id 변수를 추가해주어 해당하는 table_id에 맞추어 파일을 열도록 설계하였습니다.
+file layer 에서는 fdList라는 array를 두어 각각의 table_id 마다의 fd를 저장할 수 있도록 하였습니다.
+
+따라서 기존에 있었던 모든 api의 parameter에 table_id 변수를 추가해주어 해당하는 table_id에 맞추어 파일을 열도록 설계하였습니다.
