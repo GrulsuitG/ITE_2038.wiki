@@ -17,7 +17,7 @@ file.c
 
 두가지 조건을 확인하고 실행됩니다.
 
-전달받은 num_buf를 버퍼 매니저 관리자에게 전달하고 make_buf(num_buf)를 통해 버퍼풀을 초기화시킵니다.
+전달받은 num_buf를 하위 레이어 관리자에게 전달하고 버퍼풀을 초기화시킵니다.
 
 table을 관리하는 struct(이하 tableList)에서 전체 테이블의 오픈 상태를 false로 초기화합니다.
 
@@ -49,15 +49,15 @@ tableList에서 해당unique_id를 가진 테이블의 오픈상태를 true값�
 
 조건 2) 해당 table_id가 open되어 있는가
 
-두 가지 조건을 만족하면 buf_cloes_table(table_id)함수를 실행합니다
+두 가지 조건을 만족하면 하위 레이어로 테이블을 닫는 함수를 실행합니다
 
-buf_close_table이 성공하면 해당 테이블의 오픈상태를 close로 변경합니다.
+성공적으로 테이블이 닫히면 해당 테이블의 오픈상태를 close로 변경합니다.
 
 ## shutdown_db()
 
-전체 테이블을 돌면서 buf_close_table(table_id)를 실행해줍니다.
+전체 테이블을 돌면서 하위 레이어로 테이블을 닫는 함수를 실행해줍니다.
 
-buf_close_table이 성공하면 해당 테이블의 오픈상태를 close로 변경합니다.
+테이블을 닫는게 성공하면 해당 테이블의 오픈상태를 close로 변경합니다.
 
 전체 테이블이 다 close가 되면 buf_destroy()함수를 실행해 버퍼풀의 메모리를 해제해주고
 
