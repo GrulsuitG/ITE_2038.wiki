@@ -24,13 +24,13 @@ log flush는 앞에서부터 log 추가는 뒤에서부터 할 수 있도록 구
 
 이 때 중요한 타입과 사이즈만을 읽습니다.
 
-타입이 begin이면 winner list에 추가합니다.
+타입이 begin이면 임시 list에 추가합니다.
 
-타입이 commit 이나 rollback이면 임시 list에 추가합니다.
+타입이 commit 이나 rollback이면 winner list에 추가합니다.
 
 파일을 끝까지 읽은후 winner list와 임시 list를 비교하면서
 
-임시 list에 없는 트랜잭션 id를 winner list에서 지우고
+임시 list에 있지만 winner list에 없는 trx id를 
 
 loser list에 추가하여 줍니다.
 
